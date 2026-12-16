@@ -5,12 +5,13 @@ use std::path::Path;
 fn opt_level() -> char {
     let s = env::var("OPT_LEVEL").expect("The `OPT_LEVEL` env is not set!");
     let mut chars = s.chars();
-    let ch = chars.next().expect("The `OPT_LEVEL` env is empty!");
+    let level = chars.next().expect("The `OPT_LEVEL` env is empty!");
+    assert!(['0', '1', '2', '3', 's', 'z'].contains(&level), "Invalid value for opt-level!");
 
     // Opt levels are always represented by a single char;
     // if a variable contains more than one char, something has gone wrong.
     assert!(chars.next().is_none());
-    ch
+    level
 }
 
 fn main() {

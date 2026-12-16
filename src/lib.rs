@@ -50,7 +50,7 @@
 //! }
 //! ```
 
-#![no_std]
+#![cfg_attr(not(test), no_std)]
 #![doc(html_root_url = "https://docs.rs/opt-level/1.0.1")]
 #![allow(clippy::test_attr_in_doctest)]
 
@@ -69,7 +69,7 @@ pub enum OptLevel {
 
 impl OptLevel {
     pub const CURRENT: Self = Self::from_byte(OPT_LEVEL.as_bytes()[0]);
-    
+
     const fn from_byte(s: u8) -> Self {
         match s {
             b'0' => Self::O0,
@@ -78,7 +78,7 @@ impl OptLevel {
             b'3' => Self::O3,
             b's' => Self::Size,
             b'z' => Self::ZSize,
-            _ => panic!("Invalid opt level")
+            _ => unreachable!()
         }
     }
 
@@ -109,15 +109,26 @@ impl OptLevel {
 
 impl fmt::Display for OptLevel {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::O0 => write!(f, "0"),
-            Self::O1 => write!(f, "1"),
-            Self::O2 => write!(f, "2"),
-            Self::O3 => write!(f, "3"),
-            Self::Size => write!(f, "s"),
-            Self::ZSize => write!(f, "z"),
-        }
+        write!(f, "{s}", s = self.as_str())
     }
 }
 
 pub const OPT_LEVEL: &str = include_str!(concat!(env!("OUT_DIR"), "/opt-level"));
+
+#[cfg(test)]
+mod tests {
+    use crate::{OPT_LEVEL, OptLevel};
+
+    #[test]
+    fn opt_level_is_valid() {
+        assert!(
+            ["0", "1", "2", "3", "s", "z"].contains(&OPT_LEVEL)
+        );
+    }
+
+    #[test]
+    fn opt_level_eq_enum() {
+        assert_eq!(OptLevel::CURRENT.as_str(), OPT_LEVEL);
+        assert_eq!(format!("{s}", s = OptLevel::CURRENT), OPT_LEVEL);
+    }
+}
