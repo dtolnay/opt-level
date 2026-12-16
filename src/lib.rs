@@ -54,4 +54,70 @@
 #![doc(html_root_url = "https://docs.rs/opt-level/1.0.1")]
 #![allow(clippy::test_attr_in_doctest)]
 
+use core::fmt;
+
+#[non_exhaustive]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum OptLevel {
+    O0,
+    O1,
+    O2,
+    O3,
+    Size,
+    ZSize
+}
+
+impl OptLevel {
+    pub const CURRENT: Self = Self::from_byte(OPT_LEVEL.as_bytes()[0]);
+    
+    const fn from_byte(s: u8) -> Self {
+        match s {
+            b'0' => Self::O0,
+            b'1' => Self::O1,
+            b'2' => Self::O2,
+            b'3' => Self::O3,
+            b's' => Self::Size,
+            b'z' => Self::ZSize,
+            _ => panic!("Invalid opt level")
+        }
+    }
+
+    #[must_use]
+    pub const fn as_char(&self) -> char {
+        match self {
+            Self::O0 => '0',
+            Self::O1 => '1',
+            Self::O2 => '2',
+            Self::O3 => '3',
+            Self::Size => 's',
+            Self::ZSize => 'z',
+        }
+    }
+
+    #[must_use]
+    pub const fn as_str(&self) -> &'static str {
+        match self {
+            Self::O0 => "0",
+            Self::O1 => "1",
+            Self::O2 => "2",
+            Self::O3 => "3",
+            Self::Size => "s",
+            Self::ZSize => "z",
+        }
+    }
+}
+
+impl fmt::Display for OptLevel {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::O0 => write!(f, "0"),
+            Self::O1 => write!(f, "1"),
+            Self::O2 => write!(f, "2"),
+            Self::O3 => write!(f, "3"),
+            Self::Size => write!(f, "s"),
+            Self::ZSize => write!(f, "z"),
+        }
+    }
+}
+
 pub const OPT_LEVEL: &str = include_str!(concat!(env!("OUT_DIR"), "/opt-level"));
